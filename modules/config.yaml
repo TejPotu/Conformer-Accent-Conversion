@@ -1,0 +1,62 @@
+content_encoder:
+  feat_in: 512
+  n_layers: 3
+  d_model: 512
+  feat_out: -1
+  ff_expansion_factor: 4
+  self_attention_model: "mha"
+  n_heads: 4
+  att_context_size: [70, 0]
+  att_context_probs: null
+  att_context_style: "chunk_limited"
+  xscaling: true
+  untie_biases: true
+  pos_emb_max_len: 5000
+  conv_kernel_size: 9
+  conv_norm_type: "batch_norm"
+  conv_context_size: "causal"
+  use_bias: true
+  dropout: 0.1
+  dropout_pre_encoder: 0.1
+  dropout_emb: 0.1
+  dropout_att: 0.0
+
+accent_decoder:
+  feat_in: 768
+  n_layers: 3
+  d_model: 512
+  feat_out: 80
+  ff_expansion_factor: 4
+  self_attention_model: "mha"
+  n_heads: 4
+  att_context_size: [70, 0]
+  att_context_probs: null
+  att_context_style: "chunk_limited"
+  xscaling: true
+  untie_biases: true
+  pos_emb_max_len: 5000
+  conv_kernel_size: 9
+  conv_norm_type: "batch_norm"
+  conv_context_size: "causal"
+  use_bias: true
+  dropout: 0.1
+  dropout_pre_encoder: 0.1
+  dropout_emb: 0.1
+  dropout_att: 0.0
+
+style_encoder:
+  idim: 80
+  gst_tokens: 20
+  gst_token_dim: 256
+  gst_heads: 4
+  conv_layers: 4
+  conv_chans_list: [16, 32, 64, 128]
+  conv_kernel_size: 3
+  conv_stride: 2
+  gru_layers: 1
+  gru_units: 256
+
+accent_classifier:
+  output_dim: 512
+  num_accents: 2
+  grl_alpha: 1.0

@@ -1,0 +1,94 @@
+# Accent Cpnversion Dataset Configuration
+audio:
+  sample_rate: 16000
+  n_fft: 1280
+  num_mels: 80
+  hop_length: 1280 # 80 ms
+  win_length: 1280 # 80 ms
+
+train_dataset:
+  encoder_dir: "test/encoded_outputs"
+  wav_dir: "test/wav"
+  file_list: ["LJ001-0001 1", "LJ001-0002 1", "LJ001-0003 1", "LJ001-0003 1"]
+  accent_tags: ["native", "foreign", "native", "foreign"]
+
+val_dataset:
+  encoder_dir: "test/encoded_outputs"
+  wav_dir: "test/wav"
+  file_list: ["LJ001-0001 1", "LJ001-0002 1"]
+  accent_tags: ["foreign", "native"]
+
+training:
+  batch_size: 2
+  num_workers: 1
+  learning_rate: 0.0002
+  epochs: 5
+  checkpoint_dir: "./checkpoints"
+
+# Accent Conversion Model Configuration
+
+content_encoder:
+  feat_in: 512
+  n_layers: 3
+  d_model: 512
+  feat_out: -1
+  self_attention_model: "mha"
+  n_heads: 4
+  conv_kernel_size: 9
+  conv_norm_type: "batch_norm"
+  conv_context_size: "causal"
+  att_context_size: [70, 0]
+
+style_encoder:
+  idim: 80
+  gst_tokens: 20
+  gst_token_dim: 256
+  gst_heads: 4
+  conv_layers: 4
+  conv_chans_list: [16, 32, 64, 128]
+  conv_kernel_size: 3
+  conv_stride: 2
+  gru_layers: 1
+  gru_units: 256
+
+accent_classifier:
+  output_dim: 512
+  num_accents: 2
+  grl_alpha: 1.0
+
+accent_decoder:
+  feat_in: 768    # content d_model (512) + style dimension (256)
+  n_layers: 3
+  d_model: 512
+  feat_out: 80
+  self_attention_model: "mha"
+  n_heads: 4
+  conv_kernel_size: 9
+  conv_norm_type: "batch_norm"
+  conv_context_size: "causal"
+  att_context_size: [70, 0]
+
+auxiliary_encoder:
+  in_channels: 80
+  hidden_sizes: [128, 128, 128, 16]
+  kernel_size: 3
+
+auxiliary_decoder:
+  feat_in: 784  # Assuming accent decoder output (e.g., 512) plus auxiliary encoder output (16) = 528, adjust as needed
+  n_layers: 3
+  d_model: 512
+  feat_out: 80
+  self_attention_model: "mha"
+  n_heads: 4
+  conv_kernel_size: 9
+  conv_norm_type: "batch_norm"
+  conv_context_size: "causal"
+  att_context_size: [70, 0]
+
+training:
+  optimizer: "adamw"
+  learning_rate: 0.001
+  batch_size: 16
+  epochs: 100
+  reconstruction_loss: "L1Loss"
+  classification_loss: "CrossEntropyLoss"
